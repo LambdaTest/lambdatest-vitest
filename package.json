@@ -11,6 +11,10 @@
     "testing"
   ],
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LambdaTest/lambdatest-vitest.git"
+  },
   "type": "module",
   "exports": {
     ".": {
@@ -50,6 +54,7 @@
     "@vitest/browser-webdriverio": "^5.0.0",
     "playwright": "^1.65.2",
     "typescript": "^5.9.0",
+    "vite": "^8.4.1",
     "vitest": "^5.1.2",
     "webdriverio": "^9.32.0"
   }
