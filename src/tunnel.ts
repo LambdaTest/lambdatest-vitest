@@ -68,10 +68,18 @@ async function tunnelBinary(): Promise<string> {
   if (existsSync(binaryPath)) return binaryPath
   const zipPath = TUNNEL_ZIP_PER_PLATFORM[process.platform]
   if (!zipPath) throw new Error(`there is no LambdaTest tunnel binary for ${process.platform}; set LT_TUNNEL_BIN to one`)
-  const response = await fetch(TUNNEL_DOWNLOAD_URL + zipPath)
-  if (!response.ok) throw new Error(`downloading the LambdaTest tunnel from ${TUNNEL_DOWNLOAD_URL + zipPath}: HTTP ${response.status}`)
-  await mkdir(cacheDir, { recursive: true })
-  new AdmZip(Buffer.from(await response.arrayBuffer())).extractAllTo(cacheDir, true)
+  const downloadUrl = TUNNEL_DOWNLOAD_URL + zipPath
+  try {
+    const response = await fetch(downloadUrl)
+    if (!response.ok) throw new Error(`HTTP ${response.status}`)
+    await mkdir(cacheDir, { recursive: true })
+    new AdmZip(Buffer.from(await response.arrayBuffer())).extractAllTo(cacheDir, true)
+  } catch (error) {
+    // fetch reports a network failure as "fetch failed", with the reason, such as a DNS or proxy error, in its cause
+    const failure = error as Error
+    const reason = failure.cause instanceof Error ? failure.cause.message : failure.message
+    throw new Error(`could not download the LambdaTest tunnel from ${downloadUrl} (${reason}); download and unzip it yourself, and set LT_TUNNEL_BIN to the LT binary in it`, { cause: error })
+  }
   await chmod(binaryPath, 0o755)
   return binaryPath
 }
